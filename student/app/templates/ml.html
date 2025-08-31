@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Survey - Student Wellbeing Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .survey-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .survey-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .survey-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .survey-subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .question {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .question:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        /* Radio button styling */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: white;
+            border: 2px solid #e1e8ed;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .radio-option input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+        }
+
+        .radio-option .radio-custom {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            margin-right: 10px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-custom {
+            border-color: #667eea;
+            background: #667eea;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-custom:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .radio-option input[type="radio"]:checked ~ .radio-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .radio-label {
+            color: #34495e;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        /* Number input styling */
+        input[type="number"] {
+            width: 120px;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* Select dropdown styling */
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23999" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Submit button styling */
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover:before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Progress indicator */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e1e8ed;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        /* Question numbering */
+        .question-number {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Special styling for sensitive questions */
+        .question.sensitive {
+            border-left-color: #e74c3c;
+            background: #fdf7f7;
+        }
+
+        .question.sensitive:hover {
+            background: #fbeaea;
+        }
+
+        .question.sensitive .question-number {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        /* Input group for number inputs */
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-unit {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .survey-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .radio-option {
+                justify-content: flex-start;
+            }
+        }
+
+        /* Validation styles */
+        .question.error {
+            border-left-color: #e74c3c;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* Loading state */
+        .submit-btn.loading {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .submit-btn.loading:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Privacy notice */
+        .privacy-notice {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+            color: #0c5460;
+            font-size: 0.9rem;
+        }
+
+        .privacy-icon {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="survey-container">
+        <div class="survey-header">
+            <div class="survey-icon">📋</div>
+            <h2>Student Mental Health & Lifestyle Survey</h2>
+            <p class="survey-subtitle">Help us understand student wellbeing patterns</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="privacy-notice">
+            <span class="privacy-icon">🔒</span>
+            Your responses are confidential and will be used only for research purposes to improve student mental health support.
+        </div>
+
+        <form action="{% url 'result' %}" method="post" id="surveyForm">
+            {% csrf_token %}
+
+            <!-- Gender -->
+            <div class="question" data-question="1">
+                <div class="question-number">1</div>
+                <label class="question-label">Gender</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="gender" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Male</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="gender" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Female</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question sensitive" data-question="2">
+                <div class="question-number">2</div>
+                <label class="question-label">Feeling down, depressed, or hopeless?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="depressed" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="depressed" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question sensitive" data-question="3">
+                <div class="question-number">3</div>
+                <label class="question-label">Little interest or pleasure in doing things?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="pleasure" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="pleasure" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="4">
+                <div class="question-number">4</div>
+                <label class="question-label">Are you having proper sleep (minimum 6 hrs daily)?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="sleep" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="sleep" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="5">
+                <div class="question-number">5</div>
+                <label class="question-label">Feeling tired or having little energy?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="tired" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="tired" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="6">
+                <div class="question-number">6</div>
+                <label class="question-label">Taking proper meals?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="meal" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="meal" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question sensitive" data-question="7">
+                <div class="question-number">7</div>
+                <label class="question-label">Feeling bad about yourself or feeling like a failure?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="failure" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="failure" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="8">
+                <div class="question-number">8</div>
+                <label class="question-label">Trouble concentrating on tasks (reading, studying, watching TV)?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="concentration" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="concentration" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="9">
+                <div class="question-number">9</div>
+                <label class="question-label">Moving or speaking unusually slow/restless?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="movement" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="movement" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question sensitive" data-question="10">
+                <div class="question-number">10</div>
+                <label class="question-label">Thoughts of being better off dead or self-harm?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="selfharm" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="selfharm" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="11">
+                <div class="question-number">11</div>
+                <label class="question-label">Do you have a part-time or full-time job?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="job" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="job" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="12">
+                <div class="question-number">12</div>
+                <label class="question-label">How many hours do you spend studying each day (self-study)?</label>
+                <div class="input-group">
+                    <input type="number" name="study_hours" min="0" max="24" required>
+                    <span class="input-unit">hours per day</span>
+                </div>
+            </div>
+
+            <div class="question" data-question="13">
+                <div class="question-number">13</div>
+                <label class="question-label">How many hours do you spend on electronic gadgets daily?</label>
+                <div class="input-group">
+                    <input type="number" name="gadgets" min="0" max="24" required>
+                    <span class="input-unit">hours per day</span>
+                </div>
+            </div>
+
+            <div class="question" data-question="14">
+                <div class="question-number">14</div>
+                <label class="question-label">How many hours do you spend on social media per day?</label>
+                <div class="input-group">
+                    <input type="number" name="social_media" min="0" max="24" required>
+                    <span class="input-unit">hours per day</span>
+                </div>
+            </div>
+
+            <div class="question" data-question="15">
+                <div class="question-number">15</div>
+                <label class="question-label">How many hours of physical activity/exercise per week?</label>
+                <div class="input-group">
+                    <input type="number" name="exercise" min="0" max="168" required>
+                    <span class="input-unit">hours per week</span>
+                </div>
+            </div>
+
+            <div class="question sensitive" data-question="16">
+                <div class="question-number">16</div>
+                <label class="question-label">Do you consume substances (alcohol, tobacco, drugs)?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="substance" value="1" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">Yes</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="substance" value="0" required>
+                        <div class="radio-custom"></div>
+                        <span class="radio-label">No</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" data-question="17">
+                <div class="question-number">17</div>
+                <label class="question-label">Your last year percentage</label>
+                <div class="input-group">
+                    <input type="number" name="percentage" min="0" max="100" required>
+                    <span class="input-unit">%</span>
+                </div>
+            </div>
+
+            <div class="question" data-question="18">
+                <div class="question-number">18</div>
+                <label class="question-label">Education Level</label>
+                <select name="education" required>
+                    <option value="">Select your education level</option>
+                    <option value="school">School</option>
+                    <option value="undergraduate">Under Graduation</option>
+                    <option value="postgraduate">Post Graduation</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Complete Survey
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('surveyForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const progressFill = document.getElementById('progressFill');
+            const questions = document.querySelectorAll('.question');
+            const totalQuestions = questions.length;
+
+            // Update progress bar
+            function updateProgress() {
+                const answeredQuestions = form.querySelectorAll('input:checked, input[type="number"]:valid, select:valid').length;
+                const progress = (answeredQuestions / totalQuestions) * 100;
+                progressFill.style.width = progress + '%';
+            }
+
+            // Add event listeners for progress tracking
+            form.addEventListener('change', updateProgress);
+            form.addEventListener('input', updateProgress);
+
+            // Form validation
+            function validateForm() {
+                let isValid = true;
+                const requiredFields = form.querySelectorAll('input[required], select[required]');
+                
+                requiredFields.forEach(field => {
+                    const question = field.closest('.question');
+                    
+                    if (field.type === 'radio') {
+                        const radioGroup = form.querySelectorAll(`input[name="${field.name}"]`);
+                        const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                        
+                        if (!isChecked) {
+                            question.classList.add('error');
+                            isValid = false;
+                        } else {
+                            question.classList.remove('error');
+                        }
+                    } else if (field.value.trim() === '') {
+                        question.classList.add('error');
+                        isValid = false;
+                    } else {
+                        question.classList.remove('error');
+                    }
+                });
+
+                return isValid;
+            }
+
+            // Handle form submission
+            form.addEventListener('submit', function(e) {
+                if (!validateForm()) {
+                    e.preventDefault();
+                    
+                    // Scroll to first error
+                    const firstError = document.querySelector('.question.error');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    
+                    return;
+                }
+
+                // Add loading state
+                submitBtn.classList.add('loading');
+                submitBtn.textContent = 'Processing...';
+                submitBtn.disabled = true;
+            });
+
+            // Remove error styling when user interacts with field
+            questions.forEach(question => {
+                const inputs = question.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    input.addEventListener('change', () => {
+                        question.classList.remove('error');
+                        updateProgress();
+                    });
+                });
+            });
+
+            // Smooth scroll for better UX
+            questions.forEach((question, index) => {
+                question.addEventListener('click', function() {
+                    // Subtle highlight effect when clicking on a question
+                    this.style.background = '#e8f4fd';
+                    setTimeout(() => {
+                        this.style.background = '';
+                    }, 300);
+                });
+            });
+
+            // Initialize progress
+            updateProgress();
+
+            // Add warning for sensitive questions
+            const sensitiveQuestions = document.querySelectorAll('.question.sensitive');
+            sensitiveQuestions.forEach(question => {
+                const yesOption = question.querySelector('input[value="1"]');
+                if (yesOption) {
+                    yesOption.addEventListener('change', function() {
+                        if (this.checked && this.name === 'selfharm') {
+                            // Show support message for self-harm question
+                            if (!question.querySelector('.support-message')) {
+                                const supportDiv = document.createElement('div');
+                                supportDiv.className = 'support-message';
+                                supportDiv.style.cssText = `
+                                    background: #fff3cd;
+                                    border: 1px solid #ffeaa7;
+                                    border-radius: 8px;
+                                    padding: 12px;
+                                    margin-top: 10px;
+                                    color: #856404;
+                                    font-size: 0.9rem;
+                                `;
+                                supportDiv.innerHTML = `
+                                    <strong>💛 You're not alone.</strong> If you're having thoughts of self-harm, please reach out to a counselor, trusted friend, or mental health professional. Your wellbeing matters.
+                                `;
+                                question.appendChild(supportDiv);
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

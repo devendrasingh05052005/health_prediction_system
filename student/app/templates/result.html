@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - Student Mental Health Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .result-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            margin-bottom: 40px;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .success-icon { color: #27ae60; }
+        .error-icon { color: #e74c3c; }
+        .warning-icon { color: #f39c12; }
+        .info-icon { color: #3498db; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* Result cards */
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .prediction-result {
+            border-left: 4px solid #27ae60;
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        }
+
+        .prediction-result::before {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+
+        .error-result {
+            border-left: 4px solid #e74c3c;
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        }
+
+        .error-result::before {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .no-result {
+            border-left: 4px solid #f39c12;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        }
+
+        .no-result::before {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .result-description {
+            color: #5a6c7d;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* Prediction-specific styling */
+        .prediction-positive {
+            background: linear-gradient(135d, #d1ecf1, #bee5eb);
+            border-left-color: #17a2b8;
+        }
+
+        .prediction-negative {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-left-color: #dc3545;
+        }
+
+        /* Support resources */
+        .support-section {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .support-title {
+            color: #0c5460;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .support-list {
+            color: #0c5460;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .support-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .support-list li {
+            margin-bottom: 8px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .support-list li::before {
+            content: '💛';
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* Navigation buttons */
+        .nav-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e1e8ed;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover:before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .back-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .back-btn:hover {
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 6px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .logout-btn:hover {
+            box-shadow: 0 10px 20px rgba(149, 165, 166, 0.4);
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            color: #4a5568;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .disclaimer-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .result-container {
+                padding: 40px 30px;
+                margin: 10px;
+            }
+
+            h2 {
+                font-size: 1.9rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-btn {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Confetti animation for positive results */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f1c40f;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        <div class="result-header">
+            <h2>Mental Health Assessment Results</h2>
+            <p class="result-subtitle">Your personalized analysis is ready</p>
+        </div>
+
+        {% if prediction %}
+            <div class="result-icon success-icon">📊</div>
+            
+            <div class="result-card prediction-result">
+                <span class="result-label">Your Prediction Result:</span>
+                <div class="result-value">{{ prediction }}</div>
+                <div class="result-description">
+                    This assessment provides insights based on your responses to help understand your current wellbeing patterns.
+                </div>
+            </div>
+
+            <div class="support-section">
+                <div class="support-title">🌟 Remember: You're Not Alone</div>
+                <div class="support-list">
+                    <ul>
+                        <li>This is just an assessment tool, not a medical diagnosis</li>
+                        <li>Consider speaking with a counselor or mental health professional</li>
+                        <li>Reach out to friends, family, or support services when needed</li>
+                        <li>Small positive changes in daily habits can make a big difference</li>
+                    </ul>
+                </div>
+            </div>
+
+        {% elif error %}
+            <div class="result-icon error-icon">❌</div>
+            
+            <div class="result-card error-result">
+                <span class="result-label">Processing Error:</span>
+                <div class="result-value">{{ error }}</div>
+                <div class="result-description">
+                    There was an issue processing your survey. Please try submitting the form again or contact support if the problem persists.
+                </div>
+            </div>
+
+        {% else %}
+            <div class="result-icon warning-icon">⚠️</div>
+            
+            <div class="result-card no-result">
+                <span class="result-label">No Results Available</span>
+                <div class="result-value">Survey Not Completed</div>
+                <div class="result-description">
+                    It looks like the survey wasn't properly submitted. Please go back and complete all required questions to get your mental health assessment.
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="disclaimer">
+            <div class="disclaimer-title">📋 Important Disclaimer</div>
+            <p>This assessment is for educational and research purposes only. It is not intended as a substitute for professional medical advice, diagnosis, or treatment. If you're experiencing mental health concerns, please consult with a qualified healthcare provider or mental health professional.</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="{% url 'ml' %}" class="nav-btn back-btn">
+                ↺ Take Survey Again
+            </a>
+            <a href="{% url 'welcome' %}" class="nav-btn logout-btn">
+                🚪 Logout
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultContainer = document.querySelector('.result-container');
+            const navButtons = document.querySelectorAll('.nav-btn');
+
+            // Add entrance animation
+            resultContainer.style.opacity = '0';
+            resultContainer.style.transform = 'translateY(30px)';
+            
+            setTimeout(() => {
+                resultContainer.style.opacity = '1';
+                resultContainer.style.transform = 'translateY(0)';
+                resultContainer.style.transition = 'all 0.6s ease';
+            }, 100);
+
+            // Add ripple effect to navigation buttons
+            navButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.style.position = 'absolute';
+                    ripple.style.borderRadius = '50%';
+                    ripple.style.background = 'rgba(255, 255, 255, 0.3)';
+                    ripple.style.transform = 'scale(0)';
+                    ripple.style.animation = 'ripple 0.6s linear';
+                    ripple.style.pointerEvents = 'none';
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+
+            // Add confetti for positive results (optional)
+            {% if prediction %}
+            <script>
+                const predictionText = "{{ prediction|escapejs }}".toLowerCase();
+                if (predictionText.includes('positive') || predictionText.includes('good') || predictionText.includes('healthy')) {
+                    createConfetti();
+                }
+            </script>
+            {% endif %}
+
+
+            
+    </script>
+</body>
+</html>
